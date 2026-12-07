@@ -1,0 +1,2 @@
+org.pileka.birdwatching_logging_commons.config.CorrelationIdServletAutoConfiguration
+org.pileka.birdwatching_logging_commons.config.CorrelationIdRestClientAutoConfiguration
