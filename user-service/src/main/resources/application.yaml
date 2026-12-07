@@ -25,3 +25,6 @@ server:
   servlet:
     context-path: ${SERVER_PATH}
 
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [user-service] [correlationId=%X{correlationId:-}] [%thread] %-40.40logger{39} : %msg%n%ex"

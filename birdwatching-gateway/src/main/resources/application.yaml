@@ -21,6 +21,8 @@ spring:
     name: gateway
 
 logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [gateway] [correlationId=%X{correlationId:-}] [%thread] %-40.40logger{39} : %msg%n%ex"
   level:
     org:
       springframework:
