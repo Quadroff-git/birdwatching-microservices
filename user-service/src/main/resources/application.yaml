@@ -25,3 +25,5 @@ server:
   servlet:
     context-path: ${SERVER_PATH}
 
+logging:
+  log-dir: ${LOG_DIR:logs}

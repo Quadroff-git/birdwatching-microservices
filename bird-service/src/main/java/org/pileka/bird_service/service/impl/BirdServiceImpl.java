@@ -1,6 +1,7 @@
 package org.pileka.bird_service.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.pileka.bird_service.dto.CreateUpdateBirdDTO;
 import org.pileka.bird_service.dto.QueryBirdDTO;
 import org.pileka.bird_service.dto.ResponseBirdDTO;
@@ -18,6 +19,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class BirdServiceImpl implements BirdService {
@@ -27,15 +29,19 @@ public class BirdServiceImpl implements BirdService {
 
     @Override
     public ResponseBirdDTO create(CreateUpdateBirdDTO createDto) {
-        return birdMapper.toDto(
+        log.info("Creating bird: commonName='{}'", createDto.getCommonName());
+        ResponseBirdDTO created = birdMapper.toDto(
                 birdRepository.save(
                         birdMapper.toModel(createDto)
                 )
         );
+        log.info("Bird created: id={} commonName='{}'", created.getId(), created.getCommonName());
+        return created;
     }
 
     @Override
     public ResponseBirdDTO getById(long id) {
+        log.debug("Fetching bird: id={}", id);
         return doWithFoundById(id,
                 birdMapper::toDto,
                 "Bird with id %d doesn't exist and can't be fetched.".formatted(id)
@@ -44,15 +50,19 @@ public class BirdServiceImpl implements BirdService {
 
     @Override
     public Page<ResponseBirdDTO> get(QueryBirdDTO queryDto, Pageable pageable) {
-        return birdRepository.findBy(
+        log.debug("Listing birds: query={} page={}", queryDto, pageable);
+        Page<ResponseBirdDTO> page = birdRepository.findBy(
                 BirdSpecificationUtil.buildFromQueryDTO(queryDto),
                 p -> p.page(pageable)
         ).map(birdMapper::toDto);
+        log.debug("Listed birds: total={}", page.getTotalElements());
+        return page;
     }
 
     @Override
     public ResponseBirdDTO update(long id, CreateUpdateBirdDTO updateDto) {
-        return  doWithFoundById(id,
+        log.info("Updating bird: id={}", id);
+        ResponseBirdDTO updated = doWithFoundById(id,
                 bird -> {
                     birdMapper.update(bird, updateDto);
                     birdRepository.save(bird);
@@ -61,17 +71,22 @@ public class BirdServiceImpl implements BirdService {
                 },
                 "Bird with id %d doesn't exist and can't be updated.".formatted(id)
         );
+        log.info("Bird updated: id={}", id);
+        return updated;
     }
 
     @Override
     public ResponseBirdDTO delete(long id) {
-        return doWithFoundById(id,
+        log.info("Deleting bird: id={}", id);
+        ResponseBirdDTO deleted = doWithFoundById(id,
                 bird -> {
                     birdRepository.delete(bird);
                     return birdMapper.toDto(bird);
                 },
                 "Bird with id %d doesn't exist and can't be deleted.".formatted(id)
         );
+        log.info("Bird deleted: id={}", id);
+        return deleted;
     }
 
     /**

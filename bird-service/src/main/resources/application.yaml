@@ -22,3 +22,6 @@ server:
   port: ${BIRDS_PORT}
   servlet:
     context-path: ${SERVER_PATH}
+
+logging:
+  log-dir: ${LOG_DIR:logs}

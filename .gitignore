@@ -6,6 +6,9 @@
 # Ignore Gradle build output directory
 build
 
+# Ignore local application logs
+logs/
+
 # Ignore Kotlin plugin data
 .kotlin
 
