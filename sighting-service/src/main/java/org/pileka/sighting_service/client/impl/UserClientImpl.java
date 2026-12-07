@@ -1,11 +1,13 @@
 package org.pileka.sighting_service.client.impl;
 
+import lombok.extern.slf4j.Slf4j;
 import org.pileka.sighting_service.client.UserClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
+@Slf4j
 @Component
 public class UserClientImpl extends AbstractClientImpl implements UserClient {
     public UserClientImpl(RestClient.Builder builder,
@@ -23,12 +25,15 @@ public class UserClientImpl extends AbstractClientImpl implements UserClient {
 
     @Override
     public String getUsernameById(long id) {
-        return client
+        log.debug("Resolving username for userId={}", id);
+        String username = client
                 .get()
                 .uri("/{id}", id)
                 .retrieve()
                 .body(JsonNode.class)
                 .get("username")
                 .asString();
+        log.debug("Resolved username for userId={}", id);
+        return username;
     }
 }

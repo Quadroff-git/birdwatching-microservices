@@ -26,14 +26,14 @@ public class CommonAdvice {
     @ExceptionHandler(EntityDoesntExistException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)
     public ErrorResponse handleEntityDoesntExist(EntityDoesntExistException e) {
-        logger.debug(e.getMessage(), e);
+        logger.warn("Not found: " + e.getMessage());
         return ErrorResponse.create(e, HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(ReferredEntityDoesntExistException.class)
     @ResponseStatus(code = HttpStatus.UNPROCESSABLE_CONTENT)
     public ErrorResponse handleReferredEntityDoesntExist(ReferredEntityDoesntExistException e) {
-        logger.debug(e.getMessage(), e);
+        logger.warn("Referred entity missing: " + e.getMessage());
         return ErrorResponse.create(e, HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
     }
 
@@ -50,28 +50,28 @@ public class CommonAdvice {
         });
         String msg = errorInfo.toString();
 
-        logger.debug("Jakarta Validation exception: " + msg);
+        logger.warn("Validation failed: " + msg);
         return ErrorResponse.create(e, HttpStatus.BAD_REQUEST, errorInfo.toString());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(code = HttpStatus.BAD_REQUEST)
     public ErrorResponse handleGenericBadRequest(RuntimeException e) {
-        logger.debug("Error parsing request: " + e.getMessage(), e);
+        logger.warn("Error parsing request: " + e.getMessage());
         return ErrorResponse.create(e, HttpStatus.BAD_REQUEST, "Bad request: " + e.getMessage());
     }
 
     @ExceptionHandler(DataAccessException.class)
     @ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleDataAccess(DataAccessException e) {
-        logger.debug("Data access exception: " + e.getMessage(), e);
+        logger.error("Data access exception: " + e.getMessage(), e);
         return ErrorResponse.create(e, HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while accessing the database:" + e.getMessage());
     }
 
     @ExceptionHandler(RuntimeException.class)
     @ResponseStatus(code= HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleGenericInternalError(RuntimeException e) {
-        logger.debug("Unexpected error: " + e.getMessage(), e);
+        logger.error("Unexpected error: " + e.getMessage(), e);
         return ErrorResponse.create(e, HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error happened: " + e.getMessage());
     }
 }

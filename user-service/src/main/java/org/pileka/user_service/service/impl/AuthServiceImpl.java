@@ -1,8 +1,7 @@
 package org.pileka.user_service.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.pileka.user_service.dto.security.LoginDTO;
 import org.pileka.user_service.dto.security.TokenDTO;
 import org.pileka.user_service.dto.user.CreateUpdateUserDTO;
@@ -21,11 +20,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private static final Log log = LogFactory.getLog(AuthServiceImpl.class);
     private final UserRepository userRepository;
 
     private final UserMapper userMapper;
@@ -38,15 +37,19 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public ResponseUserDTO register(CreateUpdateUserDTO createDto) {
-        return userMapper.toDto(
+        log.info("Registering user: username='{}'", createDto.getUsername());
+        ResponseUserDTO registered = userMapper.toDto(
                 userRepository.save(
                         userMapper.toModel(createDto, passwordEncoder)
                 )
         );
+        log.info("User registered: id={} username='{}'", registered.getId(), registered.getUsername());
+        return registered;
     }
 
     @Override
     public TokenDTO login(LoginDTO loginDto) {
+        log.debug("Authenticating user: username='{}'", loginDto.getUsername());
         Authentication auth = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginDto.getUsername(),
@@ -55,6 +58,8 @@ public class AuthServiceImpl implements AuthService {
         );
 
         User authenticatedUser = userRepository.findByUsername(auth.getName()).get();
+        log.info("Login successful: username='{}' id={}",
+                authenticatedUser.getUsername(), authenticatedUser.getId());
 
         return new TokenDTO(
                 jwtProvider.generateBearerToken(

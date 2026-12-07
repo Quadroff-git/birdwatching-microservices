@@ -21,6 +21,7 @@ spring:
     name: gateway
 
 logging:
+  log-dir: ${LOG_DIR:logs}
   level:
     org:
       springframework:
