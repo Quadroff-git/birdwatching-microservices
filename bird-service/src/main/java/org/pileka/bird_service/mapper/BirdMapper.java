@@ -5,7 +5,9 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.MappingTarget;
 import org.pileka.bird_service.dto.CreateUpdateBirdDTO;
+import org.pileka.bird_service.dto.CreateUpdateBirdTranslationDTO;
 import org.pileka.bird_service.dto.ResponseBirdDTO;
+import org.pileka.bird_service.dto.ResponseBirdTranslationDTO;
 import org.pileka.bird_service.model.Bird;
 import org.pileka.bird_service.model.BirdTranslation;
 
@@ -64,4 +66,16 @@ public interface BirdMapper {
     @Mapping(target = "bird", ignore = true)
     @Mapping(target = "languageCode", ignore = true)
     void updateTranslation(@MappingTarget BirdTranslation translation, CreateUpdateBirdDTO dto);
+
+    ResponseBirdTranslationDTO toDto(BirdTranslation translation);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "bird", ignore = true)
+    @Mapping(target = "languageCode", ignore = true)
+    BirdTranslation toTranslation(CreateUpdateBirdTranslationDTO dto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "bird", ignore = true)
+    @Mapping(target = "languageCode", ignore = true)
+    void updateTranslation(@MappingTarget BirdTranslation translation, CreateUpdateBirdTranslationDTO dto);
 }

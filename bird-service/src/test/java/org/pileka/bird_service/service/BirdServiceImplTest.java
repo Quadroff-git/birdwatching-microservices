@@ -7,8 +7,10 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.pileka.bird_service.dto.CreateUpdateBirdDTO;
+import org.pileka.bird_service.dto.CreateUpdateBirdTranslationDTO;
 import org.pileka.bird_service.dto.QueryBirdDTO;
 import org.pileka.bird_service.dto.ResponseBirdDTO;
+import org.pileka.bird_service.dto.ResponseBirdTranslationDTO;
 import org.pileka.bird_service.i18n.LanguageResolver;
 import org.pileka.birdwatching_exception_commons.exception.EntityDoesntExistException;
 import org.pileka.bird_service.mapper.BirdMapper;
@@ -343,6 +345,129 @@ public class BirdServiceImplTest {
         assertNull(result.getDiet());
 
         verify(birdRepository, times(1)).save(any(Bird.class));
+    }
+
+    @Test
+    void getTranslationsReturnsAllLanguagesSorted() {
+        Long birdId = 1L;
+        Bird bird = BirdTestUtil.getBird();
+        bird.addTranslation(BirdTestUtil.getRussianTranslation());
+
+        when(birdRepository.findById(birdId)).thenReturn(Optional.of(bird));
+
+        List<ResponseBirdTranslationDTO> translations = birdService.getTranslations(birdId);
+
+        assertEquals(2, translations.size());
+        assertEquals(BirdTestUtil.ENGLISH, translations.get(0).getLanguageCode());
+        assertEquals(BirdTestUtil.getEnglishTranslation().getCommonName(), translations.get(0).getCommonName());
+        assertEquals(BirdTestUtil.RUSSIAN, translations.get(1).getLanguageCode());
+        assertEquals(BirdTestUtil.getRussianTranslation().getCommonName(), translations.get(1).getCommonName());
+    }
+
+    @Test
+    void getTranslationsThrowsWhenBirdDoesntExist() {
+        when(birdRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(EntityDoesntExistException.class, () -> birdService.getTranslations(999L));
+    }
+
+    @Test
+    void getTranslationReturnsRequestedLanguage() {
+        Long birdId = 1L;
+        Bird bird = BirdTestUtil.getBird();
+        bird.addTranslation(BirdTestUtil.getRussianTranslation());
+
+        when(birdRepository.findById(birdId)).thenReturn(Optional.of(bird));
+
+        ResponseBirdTranslationDTO translation = birdService.getTranslation(birdId, BirdTestUtil.RUSSIAN);
+
+        assertEquals(BirdTestUtil.RUSSIAN, translation.getLanguageCode());
+        assertEquals(BirdTestUtil.getRussianTranslation().getCommonName(), translation.getCommonName());
+    }
+
+    @Test
+    void getTranslationThrowsWhenTranslationDoesntExist() {
+        Bird bird = BirdTestUtil.getBird();
+        when(birdRepository.findById(1L)).thenReturn(Optional.of(bird));
+
+        assertThrows(EntityDoesntExistException.class,
+                () -> birdService.getTranslation(1L, BirdTestUtil.RUSSIAN));
+    }
+
+    @Test
+    void putTranslationCreatesNewLanguage() {
+        Long birdId = 1L;
+        Bird bird = BirdTestUtil.getBird();
+        CreateUpdateBirdTranslationDTO dto = new CreateUpdateBirdTranslationDTO();
+        dto.setCommonName("Сапсан");
+        dto.setTypicalHabitat("Города");
+        dto.setDescription("Быстрая птица");
+        dto.setDiet("Голуби");
+
+        when(birdRepository.findById(birdId)).thenReturn(Optional.of(bird));
+        when(birdRepository.save(any(Bird.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ResponseBirdTranslationDTO translation = birdService.putTranslation(birdId, BirdTestUtil.RUSSIAN, dto);
+
+        assertEquals(BirdTestUtil.RUSSIAN, translation.getLanguageCode());
+        assertEquals(dto.getCommonName(), translation.getCommonName());
+        assertEquals(dto.getTypicalHabitat(), translation.getTypicalHabitat());
+        assertEquals(dto.getDescription(), translation.getDescription());
+        assertEquals(dto.getDiet(), translation.getDiet());
+        assertEquals(2, bird.getTranslations().size());
+    }
+
+    @Test
+    void putTranslationUpdatesExistingLanguage() {
+        Long birdId = 1L;
+        Bird bird = BirdTestUtil.getBird();
+        CreateUpdateBirdTranslationDTO dto = new CreateUpdateBirdTranslationDTO();
+        dto.setCommonName("Peregrine Falcon (updated)");
+        dto.setDiet("Small birds");
+
+        when(birdRepository.findById(birdId)).thenReturn(Optional.of(bird));
+        when(birdRepository.save(any(Bird.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ResponseBirdTranslationDTO translation = birdService.putTranslation(birdId, BirdTestUtil.ENGLISH, dto);
+
+        assertEquals(BirdTestUtil.ENGLISH, translation.getLanguageCode());
+        assertEquals(dto.getCommonName(), translation.getCommonName());
+        assertEquals(dto.getDiet(), translation.getDiet());
+        assertEquals(1, bird.getTranslations().size());
+    }
+
+    @Test
+    void putTranslationThrowsWhenBirdDoesntExist() {
+        when(birdRepository.findById(999L)).thenReturn(Optional.empty());
+
+        assertThrows(EntityDoesntExistException.class,
+                () -> birdService.putTranslation(999L, BirdTestUtil.RUSSIAN, new CreateUpdateBirdTranslationDTO()));
+    }
+
+    @Test
+    void deleteTranslationRemovesAndReturnsIt() {
+        Long birdId = 1L;
+        Bird bird = BirdTestUtil.getBird();
+        bird.addTranslation(BirdTestUtil.getRussianTranslation());
+
+        when(birdRepository.findById(birdId)).thenReturn(Optional.of(bird));
+        when(birdRepository.save(any(Bird.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ResponseBirdTranslationDTO deleted = birdService.deleteTranslation(birdId, BirdTestUtil.RUSSIAN);
+
+        assertEquals(BirdTestUtil.RUSSIAN, deleted.getLanguageCode());
+        assertEquals(BirdTestUtil.getRussianTranslation().getCommonName(), deleted.getCommonName());
+        assertTrue(bird.findTranslation(BirdTestUtil.RUSSIAN).isEmpty());
+        assertTrue(bird.findTranslation(BirdTestUtil.ENGLISH).isPresent());
+    }
+
+    @Test
+    void deleteTranslationThrowsWhenTranslationDoesntExist() {
+        Bird bird = BirdTestUtil.getBird();
+        when(birdRepository.findById(1L)).thenReturn(Optional.of(bird));
+
+        assertThrows(EntityDoesntExistException.class,
+                () -> birdService.deleteTranslation(1L, BirdTestUtil.RUSSIAN));
     }
 
 }

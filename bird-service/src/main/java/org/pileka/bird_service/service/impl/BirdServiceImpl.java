@@ -3,8 +3,10 @@ package org.pileka.bird_service.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.pileka.bird_service.dto.CreateUpdateBirdDTO;
+import org.pileka.bird_service.dto.CreateUpdateBirdTranslationDTO;
 import org.pileka.bird_service.dto.QueryBirdDTO;
 import org.pileka.bird_service.dto.ResponseBirdDTO;
+import org.pileka.bird_service.dto.ResponseBirdTranslationDTO;
 import org.pileka.bird_service.i18n.LanguageResolver;
 import org.pileka.bird_service.mapper.BirdMapper;
 import org.pileka.bird_service.model.Bird;
@@ -17,6 +19,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
+import java.util.List;
 
 
 @Slf4j
@@ -101,6 +106,72 @@ public class BirdServiceImpl implements BirdService {
         birdRepository.delete(bird);
         log.info("Bird deleted: id={}", id);
         return deleted;
+    }
+
+    @Override
+    public List<ResponseBirdTranslationDTO> getTranslations(long id) {
+        log.debug("Fetching translations: birdId={}", id);
+        Bird bird = findByIdOrThrow(id,
+                "Bird with id %d doesn't exist and can't be fetched.".formatted(id)
+        );
+        return bird.getTranslations().stream()
+                .sorted(Comparator.comparing(BirdTranslation::getLanguageCode))
+                .map(birdMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public ResponseBirdTranslationDTO getTranslation(long id, String language) {
+        log.debug("Fetching translation: birdId={} language='{}'", id, language);
+        Bird bird = findByIdOrThrow(id,
+                "Bird with id %d doesn't exist and can't be fetched.".formatted(id)
+        );
+        return birdMapper.toDto(findTranslationOrThrow(bird, language));
+    }
+
+    @Override
+    @Transactional
+    public ResponseBirdTranslationDTO putTranslation(long id, String language, CreateUpdateBirdTranslationDTO translationDto) {
+        log.info("Upserting translation: birdId={} language='{}'", id, language);
+        Bird bird = findByIdOrThrow(id,
+                "Bird with id %d doesn't exist and can't be updated.".formatted(id)
+        );
+        BirdTranslation translation = bird.findTranslation(language)
+                .orElseGet(() -> {
+                    BirdTranslation createdTranslation = new BirdTranslation();
+                    createdTranslation.setLanguageCode(language);
+                    bird.addTranslation(createdTranslation);
+                    return createdTranslation;
+                });
+        birdMapper.updateTranslation(translation, translationDto);
+        bird.touch();
+        birdRepository.save(bird);
+        log.info("Translation upserted: birdId={} language='{}'", id, language);
+        return birdMapper.toDto(translation);
+    }
+
+    @Override
+    @Transactional
+    public ResponseBirdTranslationDTO deleteTranslation(long id, String language) {
+        log.info("Deleting translation: birdId={} language='{}'", id, language);
+        Bird bird = findByIdOrThrow(id,
+                "Bird with id %d doesn't exist and can't be updated.".formatted(id)
+        );
+        BirdTranslation translation = findTranslationOrThrow(bird, language);
+        ResponseBirdTranslationDTO deleted = birdMapper.toDto(translation);
+        bird.removeTranslation(translation);
+        bird.touch();
+        birdRepository.save(bird);
+        log.info("Translation deleted: birdId={} language='{}'", id, language);
+        return deleted;
+    }
+
+    private BirdTranslation findTranslationOrThrow(Bird bird, String language) {
+        return bird.findTranslation(language)
+                .orElseThrow(() -> new EntityDoesntExistException(
+                        "Translation for language '%s' of bird with id %d doesn't exist."
+                                .formatted(language, bird.getId())
+                ));
     }
 
     private Bird findByIdOrThrow(long id, String exceptionMsg) {
