@@ -1,5 +1,9 @@
 package org.pileka.birdwatching_security_commons.config;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.pileka.birdwatching_security_commons.authentication.JWTAuthenticationFilter;
 import org.pileka.birdwatching_security_commons.authentication.JWTAuthenticationManager;
 import org.pileka.birdwatching_security_commons.jwt.JWTProvider;
@@ -30,6 +34,13 @@ import org.springframework.security.web.authentication.logout.LogoutFilter;
 @ConditionalOnClass(EnableWebSecurity.class)
 @EnableConfigurationProperties(JWTProperties.class)
 @EnableMethodSecurity
+@OpenAPIDefinition(info = @Info(title = "${spring.application.name} API", version = "0.0.1"))
+@SecurityScheme(
+        name = "bearerAuth",
+        type = SecuritySchemeType.HTTP,
+        scheme = "bearer",
+        bearerFormat = "JWT"
+)
 public class SharedSecurityConfig {
 
     @Bean
@@ -68,7 +79,14 @@ public class SharedSecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
+                        .requestMatchers(
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/error")
+                        .permitAll()
                         .anyRequest().authenticated()
                 )
 
