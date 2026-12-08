@@ -11,16 +11,16 @@ import org.springframework.security.access.prepost.PreAuthorize;
 public interface BirdService {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCHER')")
-    ResponseBirdDTO create(CreateUpdateBirdDTO createDto);
+    ResponseBirdDTO create(CreateUpdateBirdDTO createDto, String language);
 
-    ResponseBirdDTO getById(long id);
+    ResponseBirdDTO getById(long id, String language);
 
-    Page<ResponseBirdDTO> get(QueryBirdDTO queryDto, Pageable pageable);
-
-    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCHER')")
-    ResponseBirdDTO update(long id, CreateUpdateBirdDTO updateDto);
+    Page<ResponseBirdDTO> get(QueryBirdDTO queryDto, Pageable pageable, String language);
 
     @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCHER')")
-    ResponseBirdDTO delete(long id);
+    ResponseBirdDTO update(long id, CreateUpdateBirdDTO updateDto, String language);
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'RESEARCHER')")
+    ResponseBirdDTO delete(long id, String language);
 
 }

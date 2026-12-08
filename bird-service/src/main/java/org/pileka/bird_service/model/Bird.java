@@ -6,11 +6,14 @@ import lombok.Setter;
 import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 @Entity
 @Table(name = "birds")
@@ -26,9 +29,6 @@ public class Bird {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String commonName;
-
-    @Column(nullable = false, unique = true)
     private String scientificName;
 
     private String family;
@@ -37,18 +37,16 @@ public class Bird {
     @Enumerated(EnumType.STRING)
     private ConservationStatus conservationStatus;
 
-    private String typicalHabitat;
-
-    @Column(length = 1000)
-    private String description;
-
     private String imageUrl;
 
     private Double averageWingspan; // in cm
 
     private Double averageWeight; // in grams
 
-    private String diet;
+    @OneToMany(mappedBy = "bird", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 32)
+    @Builder.Default
+    private List<BirdTranslation> translations = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -56,6 +54,26 @@ public class Bird {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    public void addTranslation(BirdTranslation translation) {
+        translation.setBird(this);
+        this.translations.add(translation);
+    }
+
+    public void removeTranslation(BirdTranslation translation) {
+        this.translations.remove(translation);
+        translation.setBird(null);
+    }
+
+    public Optional<BirdTranslation> findTranslation(String languageCode) {
+        return translations.stream()
+                .filter(translation -> languageCode != null && languageCode.equals(translation.getLanguageCode()))
+                .findFirst();
+    }
+
+    public void touch() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
     @Override
     public boolean equals(Object o) {
