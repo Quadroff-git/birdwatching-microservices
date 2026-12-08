@@ -7,16 +7,15 @@ import jakarta.validation.Valid;
 import org.pileka.bird_service.dto.CreateUpdateBirdDTO;
 import org.pileka.bird_service.dto.QueryBirdDTO;
 import org.pileka.bird_service.dto.ResponseBirdDTO;
-import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.annotation.*;
+import java.util.Locale;
 
 @Tag(name = "Birds")
 @SecurityRequirement(name = "bearerAuth")
-import java.util.Locale;
 
 @RequestMapping("${api.paths.birds}")
 public interface BirdController {
