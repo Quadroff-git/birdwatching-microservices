@@ -15,6 +15,10 @@ api:
   paths:
     birds: ${BIRDS_PATH}
 
+app:
+  i18n:
+    default-language: ${DEFAULT_LANGUAGE:en}
+
 jwt:
   secret: ${JWT_SECRET}
 
