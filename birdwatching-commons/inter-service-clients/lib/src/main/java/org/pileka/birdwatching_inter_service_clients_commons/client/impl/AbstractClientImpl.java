@@ -1,7 +1,7 @@
 package org.pileka.birdwatching_inter_service_clients_commons.client.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.pileka.birdwatching_exception_commons.exception.EntityDoesntExistException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.web.client.RestClient;
 
@@ -21,21 +21,19 @@ public class AbstractClientImpl {
 
     public boolean resourceExists(long id) {
         log.debug("Checking resource existence: {}{}", baseUrl, id);
-        try {
-            if (client
-                    .get()
-                    .uri("/{id}", id)
-                    .retrieve()
-                    .onStatus((code) -> code.isSameCodeAs(HttpStatusCode.valueOf(404)),
-                            (request, response) -> {throw new EntityDoesntExistException("skebob");} )
-                    .toEntity(Object.class)
-                    .getStatusCode() == HttpStatusCode.valueOf(200)) {
-                log.debug("Resource exists: {}{}", baseUrl, id);
-                return true;
-            }
-        } catch (EntityDoesntExistException ex) {
-            log.debug("Resource does not exist: {}{}", baseUrl, id);
-            return false;
+
+        HttpStatusCode status = client
+                .get()
+                .uri("/{id}", id)
+                .retrieve()
+                .onStatus(code -> code.isSameCodeAs(HttpStatus.NOT_FOUND),
+                        (request, response) -> {})
+                .toBodilessEntity()
+                .getStatusCode();
+
+        if (status.isSameCodeAs(HttpStatus.OK)) {
+            log.debug("Resource exists: {}{}", baseUrl, id);
+            return true;
         }
 
         log.debug("Resource existence check returned no 200 response: {}{}", baseUrl, id);

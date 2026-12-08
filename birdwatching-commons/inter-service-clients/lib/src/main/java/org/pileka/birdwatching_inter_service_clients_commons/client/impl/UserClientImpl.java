@@ -1,14 +1,12 @@
-package org.pileka.sighting_service.client.impl;
+package org.pileka.birdwatching_inter_service_clients_commons.client.impl;
 
 import lombok.extern.slf4j.Slf4j;
-import org.pileka.sighting_service.client.UserClient;
+import org.pileka.birdwatching_inter_service_clients_commons.client.UserClient;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.JsonNode;
 
 @Slf4j
-@Component
 public class UserClientImpl extends AbstractClientImpl implements UserClient {
     public UserClientImpl(RestClient.Builder builder,
                           @Value("${api.gateway.host}") String gatewayHost,
