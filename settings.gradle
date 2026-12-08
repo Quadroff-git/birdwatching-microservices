@@ -8,8 +8,10 @@ include 'birdwatching-commons:exception-lib'
 include 'birdwatching-commons:logging-lib'
 include 'birdwatching-gateway'
 include 'birdwatching-commons:inter-service-auth-lib'
+include 'birdwatching-commons:inter-service-clients-lib'
 
 project(':birdwatching-commons:security-lib').projectDir = file('birdwatching-commons/security/lib')
 project(':birdwatching-commons:exception-lib').projectDir = file('birdwatching-commons/exception/lib')
 project(':birdwatching-commons:logging-lib').projectDir = file('birdwatching-commons/logging/lib')
 project(':birdwatching-commons:inter-service-auth-lib').projectDir = file('birdwatching-commons/inter-service-auth/lib')
+project(':birdwatching-commons:inter-service-clients-lib').projectDir = file('birdwatching-commons/inter-service-clients/lib')
