@@ -65,6 +65,16 @@ const messages = await (await fetch(mail+'api/v1/messages')).json();
 assert.ok(messages.messages.some(m => m.To.some(t => t.Address === subscriber.email) && m.Subject.includes(bird.commonName)));
 await request('subscriptions/'+sub.id,{token,method:'DELETE'});
 assert.equal((await request('subscriptions',{token})).content.length,0);
+// Single-account demonstration, using the same UTC minute and optional coordinates as the web form.
+const own = await request('subscriptions',{...create,token:observer.token,status:201});
+const current = new Date().toISOString().slice(0,16) + ':00';
+const ownRecord = await request('sightings',{...sight,body:{...sight.body,location:null,sightedAt:current}});
+await waitFor('self-subscription delivery',async () =>
+  (await request('notifications',{token:observer.token})).content.some(n => n.sighting.id === ownRecord.id && n.emailed));
+assert.equal((await request('notifications',{token})).content.length,1);
+await request('subscriptions/'+own.id,{token:observer.token,method:'DELETE'});
+await request('sightings/'+ownRecord.id,{token:observer.token,method:'DELETE'});
+console.log('Single-account demo with current time and no coordinates OK');
 await request('sightings/'+record.id,{token,method:'DELETE',status:403});
 await request('sightings/'+record.id,{token:observer.token,method:'DELETE'});
 console.log('Sighting, RabbitMQ, MongoDB, SMTP, private read receipts and unsubscribe OK');

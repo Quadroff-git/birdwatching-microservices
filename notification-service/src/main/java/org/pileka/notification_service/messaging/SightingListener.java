@@ -15,6 +15,8 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 import static org.springframework.data.mongodb.core.query.Criteria.where;
@@ -64,7 +66,8 @@ public class SightingListener {
         String location = event.location() == null ? "Место не указано"
                 : "Координаты: " + event.location().latitude() + ", " + event.location().longitude();
         message.setText("В журнал добавили наблюдение №" + event.id() + ".\n\n" + bird + "\n"
-                + event.sightedAt().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) + "\n"
+                + event.sightedAt().atZone(ZoneOffset.UTC).withZoneSameInstant(ZoneId.of("Europe/Minsk"))
+                    .format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")) + " (Минск)\n"
                 + location + "\n\nВы подписаны на этот вид. Отписаться можно в разделе «Подписки».");
         mail.send(message);
         // Keep a concurrent read receipt intact.

@@ -28,6 +28,7 @@ function toast(text) {
 }
 function signOut() {
   version++;
+  document.title = 'Пернатые · Журнал наблюдений';
   if (dialog.open) dialog.close();
   me = token = null;
   sessionStorage.removeItem('access');
@@ -121,7 +122,9 @@ async function enter() {
   updateCount();
 }
 const canEdit = () => me.roles.some(role => role === 'ADMIN' || role === 'RESEARCHER');
-const time = date => new Date(date).toLocaleString('ru-RU', {dateStyle:'medium',timeStyle:'short'});
+// The API uses LocalDateTime. Demo services store UTC, the form uses the observer's clock.
+const fromApi = value => new Date(value + 'Z');
+const time = date => fromApi(date).toLocaleString('ru-RU', {dateStyle:'medium',timeStyle:'short'});
 const coords = point => point ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}` : 'Место не указано';
 const button = (action, label, id = '', style = '') =>
   `<button type="button" class="${style}" data-action="${action}" data-id="${escape(id)}">${label}</button>`;
@@ -260,7 +263,7 @@ const localTime = d => new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOSt
 async function record(id, original) {
   const options = await all('birds');
   if (!options.length) return toast('Сначала добавьте птицу в каталог.');
-  const when = original?.sightedAt?.slice(0,16) || localTime(new Date());
+  const when = localTime(original ? fromApi(original.sightedAt) : new Date());
   openForm(original ? 'Изменить наблюдение' : 'Новое наблюдение',
     `<label>Вид птицы<select name="birdId" required><option value="">Выберите вид</option>${options.map(b =>
       `<option value="${b.id}" ${b.id === id ? 'selected' : ''}>${escape(b.commonName || b.scientificName)}</option>`
@@ -272,8 +275,9 @@ async function record(id, original) {
     async data => {
       if (!!data.latitude !== !!data.longitude) throw Error('Заполните обе координаты или оставьте обе пустыми.');
       const location = data.latitude ? {latitude:+data.latitude, longitude:+data.longitude} : null;
+      const sightedAt = new Date(data.sightedAt).toISOString().slice(0,19);
       await api(original ? 'sightings/'+original.id : 'sightings',original ? 'PUT' : 'POST',
-        {userId:original?.userId || me.id,birdId:+data.birdId,sightedAt:data.sightedAt,location});
+        {userId:original?.userId || me.id,birdId:+data.birdId,sightedAt,location});
       tab = 'sightings'; page = 0;
       toast(original ? 'Наблюдение изменено' : 'Наблюдение добавлено');
     });
