@@ -5,6 +5,7 @@ gradle.beforeProject { project ->
             project.dependencies {
                 implementation project.project(':birdwatching-commons:logging-lib')
                 implementation 'org.springframework.boot:spring-boot-starter-mail'
+                implementation 'com.querydsl:querydsl-core:5.1.0'
                 implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
                 annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
             }
