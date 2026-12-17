@@ -1,0 +1,110 @@
+x-service: &service
+  env_file: [".env", "secret.env", "docker/demo.env"]
+  restart: on-failure
+
+services:
+  bird-service:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: bird-service}
+    image: bird-service:latest
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/birdwatching_birds
+      SPRING_PROFILES_ACTIVE: demo
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  user-service:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: user-service}
+    image: user-service:latest
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/birdwatching_users
+    depends_on:
+      postgres: {condition: service_healthy}
+
+  sighting-service:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: sighting-service}
+    image: sighting-service:latest
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/birdwatching_sightings
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbit: {condition: service_healthy}
+
+  notification-service:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: notification-service}
+    image: notification-service:latest
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/birdwatching
+      SMTP_HOST: mailpit
+    depends_on:
+      mongo: {condition: service_healthy}
+      rabbit: {condition: service_healthy}
+      mailpit: {condition: service_started}
+
+  postgres:
+    image: postgres:18-alpine
+    env_file: secret.env
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:8.0
+    volumes:
+      - mongo-data:/data/db
+      - ./docker/mongo.js:/docker-entrypoint-initdb.d/mongo.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbit:
+    image: rabbitmq:3.13-management
+    env_file: secret.env
+    environment:
+      RABBITMQ_DEFAULT_USER: birdwatching
+    hostname: rabbit
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  gateway:
+    build:
+      context: .
+      args: {SERVICE: birdwatching-gateway}
+    image: birdwatching-gateway:latest
+    env_file: [".env", "docker/demo.env"]
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT}:${GATEWAY_PORT}"
+    depends_on: [bird-service, user-service, sighting-service, notification-service]
+
+volumes:
+  db-data:
+  mongo-data:
+  rabbit-data:

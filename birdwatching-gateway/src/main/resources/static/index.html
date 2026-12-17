@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пернатые · Журнал наблюдений</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="bird.svg" type="image/svg+xml">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="auth">
+    <div class="art"><img src="bird.svg" alt="Зимородок на ветке"><i>Alcedo atthis</i></div>
+    <section>
+      <h1>Пернатые</h1>
+      <p>Полевой журнал наблюдений за птицами</p>
+      <div class="tabs">
+        <button id="login" aria-pressed="true">Вход</button>
+        <button id="signup" aria-pressed="false">Регистрация</button>
+      </div>
+      <form id="credentials">
+        <label>Имя пользователя<input name="username" minlength="3" maxlength="50" autocomplete="username" required></label>
+        <label hidden>Электронная почта<input type="email" name="email" maxlength="100" autocomplete="email" disabled></label>
+        <label>Пароль<input name="password" type="password" minlength="8" maxlength="100" placeholder="Не меньше 8 символов" autocomplete="current-password" required></label>
+        <button class="primary">Войти</button>
+        <p class="error" role="alert"></p>
+      </form>
+    </section>
+  </main>
+  <div id="journal" hidden>
+    <header>
+      <div class="bar">
+        <strong><img src="bird.svg" alt="">Пернатые</strong>
+        <nav aria-label="Разделы">
+          <button data-tab="birds">Птицы</button>
+          <button data-tab="sightings">Наблюдения</button>
+          <button data-tab="subscriptions">Подписки</button>
+          <button data-tab="notifications">Уведомления <b id="count"></b></button>
+        </nav>
+        <button id="logout">Выйти</button>
+      </div>
+    </header>
+    <main class="page">
+      <div class="row heading">
+        <h1 id="title" tabindex="-1"></h1>
+        <button class="primary" data-action="record">Добавить наблюдение</button>
+      </div>
+      <form id="filters" class="row">
+        <input aria-label="Название птицы" placeholder="Поиск по названию" name="commonName" type="search" maxlength="100">
+        <button>Найти</button>
+        <select id="lang" aria-label="Язык каталога">
+          <option value="ru">Русский</option><option value="en">English</option><option value="be">Беларуская</option>
+        </select>
+        <button hidden type="button" id="newBird" data-action="bird">Добавить вид</button>
+      </form>
+      <div id="tools" class="row"></div>
+      <div id="list" aria-live="polite"></div>
+      <div id="paging" class="row"></div>
+    </main>
+  </div>
+  <dialog aria-labelledby="modalTitle">
+    <form id="editor">
+      <div class="row"><h2 id="modalTitle"></h2><button type="button" data-action="close">Закрыть</button></div>
+      <div id="fields"></div>
+      <p class="error" role="alert"></p>
+      <button class="primary">Сохранить</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

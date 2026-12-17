@@ -1,0 +1,47 @@
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:secret.env[.properties]
+  application:
+    name: notification-service
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/birdwatching}
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USERNAME:guest}
+    password: ${RABBITMQ_DEFAULT_PASS}
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 3
+          multiplier: 2
+server:
+  port: ${NOTIFICATIONS_PORT:8084}
+  servlet:
+    context-path: ${SERVER_PATH:/api}
+api:
+  queue:
+    name: ${SIGHTINGS_QUEUE:sightings-queue}
+  paths:
+    subscriptions: ${SUBSCRIPTIONS_PATH:/subscriptions}
+    notifications: ${NOTIFICATIONS_PATH:/notifications}
+    birds: ${BIRDS_PATH:/birds}
+    users: ${USERS_PATH:/users}
+  gateway:
+    host: ${GATEWAY_HOST:localhost}
+    port: ${GATEWAY_PORT:8080}
+jwt:
+  secret: ${JWT_SECRET}
+logging:
+  log-dir: ${LOG_DIR:logs}

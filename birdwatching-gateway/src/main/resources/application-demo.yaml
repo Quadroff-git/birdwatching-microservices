@@ -1,0 +1,30 @@
+spring:
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: bird-service
+              uri: http://${BIRDS_HOST:bird-service}:${BIRDS_PORT:8081}
+              predicates:
+                - Path=${BIRDS_PATH:/birds}/**
+            - id: user-service
+              uri: http://${USERS_HOST:user-service}:${USERS_PORT:8082}
+              predicates:
+                - Path=${USERS_PATH:/users}/**,${AUTH_PATH:/auth}/**
+            - id: sighting-service
+              uri: http://${SIGHTINGS_HOST:sighting-service}:${SIGHTINGS_PORT:8083}
+              predicates:
+                - Path=${SIGHTINGS_PATH:/sightings}/**
+            - id: notification-service
+              uri: http://${NOTIFICATIONS_HOST:notification-service}:${NOTIFICATIONS_PORT:8084}
+              predicates:
+                - Path=${SUBSCRIPTIONS_PATH:/subscriptions}/**,${NOTIFICATIONS_PATH:/notifications}/**
+  application:
+    name: gateway
+logging:
+  log-dir: ${LOG_DIR:logs}
+server:
+  port: ${GATEWAY_PORT:8080}
+  servlet:
+    context-path: ${SERVER_PATH:/api}

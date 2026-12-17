@@ -1,0 +1,32 @@
+// Build the demo with: ./gradlew -I gradle/demo.gradle test bootJar
+gradle.beforeProject { project ->
+    project.plugins.withId('java') {
+        if (project.name == 'notification-service') {
+            project.dependencies {
+                implementation project.project(':birdwatching-commons:logging-lib')
+                implementation 'org.springframework.boot:spring-boot-starter-mail'
+                implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1'
+                annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
+            }
+        }
+        if (project.name == 'inter-service-clients-lib') {
+            // Generated Gradle sample references a non-existent Library, unrelated to the clients.
+            project.sourceSets.test.java.exclude('org/pileka/LibraryTest.java')
+        }
+        project.tasks.withType(Test).configureEach {
+            def defaults = new Properties()
+            project.rootProject.file('.env').withInputStream { defaults.load(it) }
+            environment defaults
+            environment 'SPRING_PROFILES_ACTIVE', 'demo'
+            environment 'JWT_SECRET', 'test-only-signing-key-not-for-deployments-00000000'
+            environment 'POSTGRES_PASSWORD', 'test'
+            environment 'RABBITMQ_DEFAULT_PASS', 'test'
+            environment 'SPRING_RABBITMQ_LISTENER_SIMPLE_AUTO_STARTUP', 'false'
+            environment 'SPRING_RABBITMQ_DYNAMIC', 'false'
+            environment 'SPRING_SQL_INIT_MODE', 'never'
+            environment 'SPRING_CONFIG_IMPORT', 'optional:classpath:/test.properties'
+            jvmArgs '-XX:ActiveProcessorCount=2'
+            maxHeapSize = '256m'
+        }
+    }
+}
